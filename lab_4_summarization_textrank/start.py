@@ -3,7 +3,6 @@ TextRank summarizer starter
 """
 
 # pylint:disable=unused-variable, unused-import, duplicate-code
-
 import string
 
 from lab_4_summarization_textrank.main import (

@@ -571,7 +571,7 @@ class TextGraph:
         Returns:
             int: Number of similar vertices.
         """
-        return 0
+        return int(0)
 
 
     def get_vertices(self) -> tuple[Sentence, ...]:
