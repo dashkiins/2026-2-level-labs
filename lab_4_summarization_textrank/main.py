@@ -78,8 +78,8 @@ class Sentence:
 
         self._text = text
         self._position = position
-        self._preprocessed = ()
-        self._encoded = ()
+        self._preprocessed: PreprocessedSentence = ()
+        self._encoded: EncodedSentence = ()
 
 
     def __eq__(self, other: object) -> bool:
@@ -555,10 +555,10 @@ class TextGraph:
                 raise IncorrectArgumentError("Incorrect input value")
             self._add_vertex(sentence)
 
-        for i in range(len(sentences)):
-            for j in range(i + 1, len(sentences)):
-                if sentences[i] != sentences[j]:
-                    self._add_edge(sentences[i], sentences[j])
+        for i, sentence1 in enumerate(sentences):
+            for sentence2 in sentences[i + 1:]:
+                if sentence1 != sentence2:
+                    self._add_edge(sentence1, sentence2)
 
 
     def calculate_inout_score(self, vertex: Sentence) -> int:
@@ -571,6 +571,8 @@ class TextGraph:
         Returns:
             int: Number of similar vertices.
         """
+        return 0
+
 
     def get_vertices(self) -> tuple[Sentence, ...]:
         """
