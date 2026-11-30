@@ -12,7 +12,7 @@ Summarize text using TextRank algorithm
 """
 
 # pylint:disable=too-few-public-methods, unused-argument, super-init-not-called
-from typing import  Any, Sequence
+from typing import Sequence
 
 PreprocessedSentence = tuple[str, ...]
 EncodedSentence = tuple[int, ...]
@@ -24,34 +24,6 @@ class IncorrectArgumentError(ValueError):
 
 class TextGraphError(IncorrectArgumentError):
     """Raised when an invalid graph operation or vertex lookup occurs."""
-
-
-def check_sequence(user_input: Any, elements_type: type, can_be_empty: bool) -> bool:
-    """
-    Checks the type of an object and its elements.
-
-    Args:
-        user_input (Any): Object to check.
-        elements_type (type): Required type of its elements.
-        can_be_empty (bool): Whether the sequence can be empty.
-
-    Returns:
-        bool: True if the object is a valid sequence, otherwise False.
-    """
-
-def check_dict(user_input: dict, key_type: type, value_type: type, can_be_empty: bool) -> bool:
-    """
-    Checks whether an object is a dictionary with keys and values of specified types.
-
-    Args:
-        user_input (dict): Object to check.
-        key_type (type): Required type of dictionary keys.
-        value_type (type): Required type of dictionary values.
-        can_be_empty (bool): Whether the dictionary can be empty.
-
-    Returns:
-        bool: True if the object is a valid dictionary, otherwise False.
-    """
 
 
 class Sentence:
