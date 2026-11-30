@@ -14,13 +14,13 @@ Summarize text using TextRank algorithm
 # pylint:disable=too-few-public-methods, unused-argument, super-init-not-called
 from typing import  Any, Sequence
 
-
 PreprocessedSentence = tuple[str, ...]
 EncodedSentence = tuple[int, ...]
 
 
 class IncorrectArgumentError(ValueError):
     """Raised when a provided input has an invalid type or value."""
+
 
 class TextGraphError(IncorrectArgumentError):
     """Raised when an invalid graph operation or vertex lookup occurs."""
@@ -468,8 +468,8 @@ class TextGraph:
         """
         Initializes an empty similarity graph.
         """
-        self._vertices = []
-        self._matrix = []
+        self._vertices: list[Sentence] = []
+        self._matrix: list[list[float]] = []
 
 
     def __len__(self) -> int:
