@@ -21,8 +21,6 @@ EncodedSentence = tuple[int, ...]
 
 class IncorrectArgumentError(ValueError):
     """Raised when a provided input has an invalid type or value."""
-    pass
-
 
 class TextGraphError(IncorrectArgumentError):
     """Raised when an invalid graph operation or vertex lookup occurs."""
@@ -40,12 +38,6 @@ def check_sequence(user_input: Any, elements_type: type, can_be_empty: bool) -> 
     Returns:
         bool: True if the object is a valid sequence, otherwise False.
     """
-    if not isinstance(user_input, (list, tuple)):
-        return False
-    if not user_input and not can_be_empty:
-        return False
-    return all(isinstance(el, elements_type) and not isinstance(el, bool) for el in user_input)
-
 
 def check_dict(user_input: dict, key_type: type, value_type: type, can_be_empty: bool) -> bool:
     """
@@ -102,7 +94,7 @@ class Sentence:
               otherwise False.
         """
         if not isinstance(other, Sentence):
-            return False
+            raise IncorrectArgumentError("Incorrect input value")
         return self._text == other.get_text() and self._position == other.get_position()
 
 
@@ -123,6 +115,8 @@ class Sentence:
         Returns:
             str: String representation of the sentence.
         """
+        return f"Sentence(text='{self._text}', position={self._position})"
+
 
     def get_encoded(self) -> EncodedSentence:
         """
@@ -211,11 +205,16 @@ class SentencePreprocessor:
             stop_words (Sequence[str]): Insignificant words to remove from tokens.
             punctuation (Sequence[str]): Punctuation symbols to remove during text cleaning.
         """
-        if not (
-            check_sequence(stop_words, str, can_be_empty=True)
-            and check_sequence(punctuation, str, can_be_empty=True)
-        ):
+        if not isinstance(stop_words, (tuple, list)) or not isinstance(punctuation, (tuple, list)):
             raise IncorrectArgumentError("Incorrect input value")
+
+        for word in stop_words:
+            if not isinstance(word, str):
+                raise IncorrectArgumentError("Incorrect input value")
+
+        for punct in punctuation:
+            if not isinstance(punct, str):
+                raise IncorrectArgumentError("Incorrect input value")
 
         self._stop_words = stop_words
         self._punctuation = punctuation
@@ -254,21 +253,6 @@ class SentencePreprocessor:
         return tuple(word for word in text.split() if word)
 
 
-    def _remove_stop_words(self, tokens: Sequence[str]) -> tuple[str, ...]:
-        """
-        Removes stop words from a sequence of tokens.
-
-        Args:
-            tokens (Sequence[str]): Sequence of tokens containing stop words.
-
-        Returns:
-            tuple[str, ...]: Sequence of tokens without stop words.
-        """
-        if not isinstance(tokens, (tuple, list)):
-            raise IncorrectArgumentError("Incorrect input value")
-        return tuple(token for token in tokens if token not in self._stop_words)
-
-
     def _preprocess_sentences(self, sentences: Sequence[Sentence]) -> None:
         """
         Preprocesses a sequence of sentences and stores their token representations.
@@ -288,6 +272,24 @@ class SentencePreprocessor:
             sentence.set_preprocessed(clean_tokens)
 
 
+    def _remove_stop_words(self, tokens: Sequence[str]) -> tuple[str, ...]:
+        """
+        Removes stop words from a sequence of tokens.
+
+        Args:
+            tokens (Sequence[str]): Sequence of tokens containing stop words.
+
+        Returns:
+            tuple[str, ...]: Sequence of tokens without stop words.
+        """
+        if not isinstance(tokens, (tuple, list)):
+            raise IncorrectArgumentError("Incorrect input value")
+        for token in tokens:
+            if not isinstance(token, str):
+                raise IncorrectArgumentError("Incorrect input value")
+        return tuple(token for token in tokens if token not in self._stop_words)
+
+
     def _split_by_sentence(self, text: str) -> tuple[Sentence, ...]:
         """
         Splits the provided text into sentences.
@@ -302,15 +304,24 @@ class SentencePreprocessor:
             raise IncorrectArgumentError("Incorrect input value")
 
         text = " ".join(text.split())
-        sentences = []
-        start = 0
+        if not text:
+            return ()
 
-        for i in range(len(text) - 1):
-            if text[i] in ".!?" and text[i + 1] == ' ' and i + 2 < len(text) and text[i + 2].isupper():
-                sentences.append(Sentence(text[start:i+1].strip(), len(sentences)))
-                start = i + 2
-        if start < len(text):
-            sentences.append(Sentence(text[start:].strip(), len(sentences)))
+        words = text.split(" ")
+        sentences = []
+        current_sentence = []
+
+        for word, next_word in zip(words, words[1:]):
+            current_sentence.append(word)
+            if word[-1] in ".!?" and next_word[0].isupper():
+                sentence_text = ' '.join(current_sentence)
+                sentences.append(Sentence(sentence_text, len(sentences)))
+                current_sentence = []
+
+        current_sentence.append(words[-1])
+        if current_sentence:
+            sentence_text = ' '.join(current_sentence)
+            sentences.append(Sentence(sentence_text, len(sentences)))
 
         return tuple(sentences)
 
@@ -612,9 +623,7 @@ class TextGraph:
             scores.append((vertex, total_score))
 
         scores.sort(key=lambda x: x[1], reverse=True)
-        top_vertices = tuple(item[0] for item in scores[:n])
-
-        return top_vertices
+        return tuple(item[0] for item in scores[:n])
 
 
 class NaiveSummarizer:
@@ -632,6 +641,10 @@ class NaiveSummarizer:
         Args:
             graph (TextGraph): Built graph of encoded sentences.
         """
+        if not isinstance(graph, TextGraph):
+            raise IncorrectArgumentError("Incorrect input value")
+        self._graph = graph
+
 
     def __str__(self) -> str:
         """
@@ -640,6 +653,8 @@ class NaiveSummarizer:
         Returns:
             str: String representation of the summarizer.
         """
+        return f"NaiveSummarizer(graph={self._graph})"
+
 
     def _get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
         """
@@ -651,6 +666,8 @@ class NaiveSummarizer:
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
+        return self._graph.get_top_n_sentences(n)
+
 
     def summarize(self, n_sentences: int) -> str:
         """
@@ -662,6 +679,12 @@ class NaiveSummarizer:
         Returns:
             str: Selected sentences in source order.
         """
+        if not isinstance(n_sentences, int) or isinstance(n_sentences, bool) or n_sentences <= 0:
+            raise IncorrectArgumentError("Incorrect input value")
+
+        top_sentences = self._get_top_n_sentences(n_sentences)
+        sorted_sentences = sorted(top_sentences, key=lambda s: s.get_position())
+        return "\n".join(s.get_text() for s in sorted_sentences)
 
 
 class TextRankSummarizer(NaiveSummarizer):

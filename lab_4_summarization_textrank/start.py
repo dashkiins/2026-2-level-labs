@@ -8,7 +8,13 @@ TextRank summarizer starter
 import string
 
 
-from lab_4_summarization_textrank.main import SentenceEncoder, SentencePreprocessor, calculate_similarity
+from lab_4_summarization_textrank.main import (
+    SentenceEncoder,
+    SentencePreprocessor,
+    TextGraph,
+    NaiveSummarizer
+)
+
 
 def main() -> None:
     """
@@ -33,7 +39,15 @@ def main() -> None:
     encoder = SentenceEncoder()
     encoder.encode_sentences(sentences)
 
-    result = None
+    graph = TextGraph()
+    graph.build(sentences)
+
+    summarizer = NaiveSummarizer(graph)
+
+    n_sentences = min(5, len(graph))
+    result = summarizer.summarize(n_sentences)
+    print(result)
+
     assert result
 
 
